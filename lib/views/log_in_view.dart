@@ -1,11 +1,13 @@
+import 'package:chat_app/bloc/Auth_bloc/auth_bloc.dart';
+import 'package:chat_app/bloc/Auth_bloc/auth_event.dart';
+import 'package:chat_app/bloc/Auth_bloc/auth_state.dart';
 import 'package:chat_app/components/action_text.dart';
 import 'package:chat_app/components/auth_title.dart';
 import 'package:chat_app/components/custom_button.dart';
 import 'package:chat_app/components/custom_textfield.dart';
 import 'package:chat_app/components/divider_widget.dart';
 import 'package:chat_app/components/icons_row.dart';
-import 'package:chat_app/cubits/log_in_cubit/log_in_cubit.dart';
-import 'package:chat_app/cubits/log_in_cubit/log_in_states.dart';
+
 import 'package:chat_app/views/home_view.dart';
 import 'package:chat_app/views/sign_up_view.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -22,8 +24,8 @@ class LogInView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => LogInCubit(),
-      child: BlocListener<LogInCubit, LogInStates>(
+      create: (context) => AuthBloc(),
+      child: BlocListener<AuthBloc, AuthState>(
         listener: (context, state) {
           if (state is LogInSuccessState) {
             Get.snackbar('Success', "log in done successfully");
@@ -79,16 +81,18 @@ class LogInView extends StatelessWidget {
                     ),
                     SizedBox(height: 150),
 
-                    BlocBuilder<LogInCubit, LogInStates>(
+                    BlocBuilder<AuthBloc, AuthState>(
                       builder: (context, state) {
-                        final cubit = context.read<LogInCubit>();
+                        final bloc = context.read<AuthBloc>();
                         if (state is LogInLoadingState) {
                           return CircularProgressIndicator();
                         }
                         return customButton(
                           onTapFun: () async {
                             if (_formKey.currentState!.validate()) {
-                              cubit.login(email, password);
+                              bloc.add(
+                                LoginEvent(email: email, password: password),
+                              );
                             } else {
                               print('Wrong data.');
                             }

@@ -1,10 +1,12 @@
 import 'dart:developer';
+import 'package:chat_app/bloc/Auth_bloc/auth_bloc.dart';
+import 'package:chat_app/bloc/Auth_bloc/auth_event.dart';
+import 'package:chat_app/bloc/Auth_bloc/auth_state.dart';
 import 'package:chat_app/components/action_text.dart';
 import 'package:chat_app/components/auth_title.dart';
 import 'package:chat_app/components/custom_button.dart';
 import 'package:chat_app/components/custom_textfield.dart';
-import 'package:chat_app/cubits/sign_up_cubit/sign_up_cubit.dart';
-import 'package:chat_app/cubits/sign_up_cubit/sign_up_states.dart';
+
 import 'package:chat_app/services/firebase_services.dart';
 import 'package:chat_app/views/home_view.dart';
 import 'package:chat_app/views/log_in_view.dart';
@@ -25,8 +27,8 @@ class SignUpView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => SignUpCubit(),
-      child: BlocListener<SignUpCubit, SignUpStates>(
+      create: (context) => AuthBloc(),
+      child: BlocListener<AuthBloc, AuthState>(
         listener: (context, state) {
           if (state is SignUpSuccessState) {
             Get.snackbar('Success', "Sign up done successfully");
@@ -91,20 +93,22 @@ class SignUpView extends StatelessWidget {
                       },
                     ),
                     SizedBox(height: 100),
-                    BlocBuilder<SignUpCubit, SignUpStates>(
+                    BlocBuilder<AuthBloc, AuthState>(
                       builder: (context, state) {
-                        final cubit = context.read<SignUpCubit>();
+                        final bloc = context.read<AuthBloc>();
                         if (state is SignUpLoadingState) {
                           return CircularProgressIndicator();
                         }
                         return customButton(
                           onTapFun: () async {
                             if (_formKey.currentState!.validate()) {
-                              cubit.signup(
-                                name,
-                                email,
-                                password,
-                                confirmPassword,
+                              bloc.add(
+                                SignUpEvent(
+                                  name: name,
+                                  email: email,
+                                  password: password,
+                                  confirmPassword: confirmPassword,
+                                ),
                               );
                             }
                           },
